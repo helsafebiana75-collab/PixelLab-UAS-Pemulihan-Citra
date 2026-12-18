@@ -1,0 +1,55 @@
+PANDUAN VIDEO UAS — PIXELLAB (NPM 8)
+
+Durasi yang disarankan: 8–12 menit (ikuti ketentuan dosen jika ada batas durasi).
+
+1. Pembukaan (30 detik)
+"Assalamualaikum warahmatullahi wabarakatuh. Saya akan mendemonstrasikan aplikasi PixelLab, yaitu aplikasi pengolahan citra digital berbasis web. Untuk fitur pilihan, karena digit terakhir NPM saya adalah 8, saya mengambil topik Pemulihan Citra."
+
+2. Pengenalan aplikasi (45 detik)
+"Aplikasi menerima citra utama dan citra kedua. Citra kedua dipakai untuk operasi dua citra dan sebagai referensi histogram. Semua proses dilakukan pada browser."
+
+3. Fitur wajib (3–4 menit)
+Tunjukkan satu per satu:
+- Konversi warna: Grayscale, Biner, HSV, YCbCr.
+- Operasi piksel: aritmetika dan logika (unggah citra kedua), brightness, contrast, negative, global dan adaptive threshold.
+- Histogram: grayscale, RGB, normalisasi, stretching, matching.
+- Geometri: translasi, rotasi, scaling, flipping.
+
+4. Fitur pilihan Pemulihan Citra (2–3 menit)
+"Degradasi yang dipilih adalah Salt-and-Pepper Noise, yaitu gangguan berupa titik hitam dan putih acak. Gangguan ini dapat mengurangi kualitas visual citra."
+Langkah: unggah gambar → klik Tambahkan Salt-and-Pepper Noise → klik Median Filter → amati hasil. Ulangi dari citra asli dengan noise baru → klik Mean Filter.
+"Median Filter mengambil nilai tengah dari piksel tetangga. Mean Filter mengambil nilai rata-rata. Pada noise impuls seperti Salt-and-Pepper, Median umumnya lebih efektif mempertahankan tepi dan menghilangkan titik ekstrem. Mean dapat menghaluskan citra tetapi cenderung membuat tepi lebih kabur."
+
+5. Kesimpulan (30–45 detik)
+"Dari percobaan ini, pemulihan citra bertujuan memperbaiki citra yang mengalami degradasi. Untuk Salt-and-Pepper Noise, Median Filter menjadi pilihan yang sesuai dibandingkan Mean Filter. Terima kasih."
+
+PERTANYAAN DOSEN YANG MUNGKIN MUNCUL
+1. Apa itu image restoration?
+Jawab: Proses memperbaiki citra yang mengalami degradasi agar kualitasnya mendekati citra sebelum mengalami gangguan.
+
+2. Apa itu Salt-and-Pepper Noise?
+Jawab: Gangguan berupa piksel acak yang berubah menjadi hitam atau putih sehingga tampak seperti bintik-bintik.
+
+3. Mengapa memakai Median Filter?
+Jawab: Median Filter menggunakan nilai tengah dari piksel tetangga dan relatif tahan terhadap nilai ekstrem hitam/putih.
+
+4. Apa perbedaan Median dan Mean Filter?
+Jawab: Median memilih nilai tengah setelah pengurutan, sedangkan Mean menghitung rata-rata. Mean lebih mudah terpengaruh nilai ekstrem dan dapat membuat tepi lebih blur.
+
+5. Apa arti kernel 3×3?
+Jawab: Area tetangga berukuran 3 baris × 3 kolom yang digunakan untuk menghitung nilai piksel keluaran.
+
+6. Apa kelemahan Median Filter?
+Jawab: Dapat menghilangkan detail kecil jika ukuran kernel terlalu besar dan membutuhkan pengurutan nilai tetangga.
+
+7. Mengapa hasil noise berbeda tiap percobaan?
+Jawab: Karena posisi bintik noise dipilih secara acak.
+
+8. Apa perbedaan restoration dan enhancement?
+Jawab: Restoration berusaha memperbaiki degradasi berdasarkan model gangguan, sedangkan enhancement meningkatkan tampilan visual sesuai tujuan pengguna.
+
+CATATAN DEMO
+- Siapkan dua gambar sebelum merekam.
+- Gunakan citra berwarna dengan detail/tepi yang jelas.
+- Jangan lupa tunjukkan proses noise sebelum filter.
+- Jangan mengklaim hasil kuantitatif PSNR/MSE karena aplikasi ini belum menghitung metrik tersebut.

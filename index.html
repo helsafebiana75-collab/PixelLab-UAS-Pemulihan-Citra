@@ -1,0 +1,1579 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PixelLab - Pengolahan Citra Digital</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #1e3a8a;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin-bottom: 8px;
+            font-size: 28px;
+        }
+
+        header p {
+            color: #dbeafe;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 1200px;
+            margin: 25px auto;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 20px;
+        }
+
+        .sidebar,
+        .content {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            font-size: 19px;
+            margin-bottom: 15px;
+            color: #1e3a8a;
+        }
+
+        h3 {
+            font-size: 16px;
+            margin: 20px 0 10px;
+            color: #1e40af;
+        }
+
+        label {
+            display: block;
+            margin: 12px 0 6px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 9px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        input[type="range"] {
+            padding: 0;
+        }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 10px 13px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            margin: 3px;
+            font-size: 13px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .tab-button {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .tab-button.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .image-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .image-box {
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .image-box h3 {
+            margin: 0 0 12px;
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .description {
+            background: #eff6ff;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .status {
+            background: #eff6ff;
+            color: #1e40af;
+            padding: 12px;
+            border-radius: 7px;
+            margin-top: 12px;
+            font-size: 13px;
+        }
+
+        .button-group {
+            margin-top: 12px;
+        }
+
+        .download-button {
+            background: #15803d;
+        }
+
+        .download-button:hover {
+            background: #166534;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media (max-width: 800px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .image-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>PixelLab</h1>
+    <p>Aplikasi Pengolahan Citra Digital</p>
+    <p>UAS Pengolahan Citra - Pemulihan Citra NPM 8</p>
+</header>
+
+<div class="container">
+
+    <div class="main-content">
+
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+
+            <h2>Input Gambar</h2>
+
+            <label>Upload Citra Utama</label>
+            <input type="file" id="imageInput" accept="image/*">
+
+            <label>Upload Citra Kedua</label>
+            <input type="file" id="secondInput" accept="image/*">
+
+            <div class="status" id="status">
+                Silakan upload gambar terlebih dahulu.
+            </div>
+
+            <h3>Pengaturan Citra</h3>
+
+            <label>Threshold (0-255)</label>
+            <input type="number" id="threshold" value="128" min="0" max="255">
+
+            <label>Brightness</label>
+            <input type="range" id="brightness" min="-100" max="100" value="0">
+
+            <label>Contrast</label>
+            <input type="range" id="contrast" min="0.2" max="3" step="0.1" value="1">
+
+            <h3>Pengaturan Restorasi</h3>
+
+            <label>Intensitas Noise (%)</label>
+            <input type="number" id="noiseLevel" value="10" min="1" max="80">
+
+            <label>Ukuran Kernel</label>
+            <select id="kernel">
+                <option value="3">3 x 3</option>
+                <option value="5">5 x 5</option>
+            </select>
+
+        </div>
+
+        <!-- KONTEN UTAMA -->
+        <div class="content">
+
+            <div class="tabs">
+                <button class="tab-button active" data-tab="warna">
+                    Konversi Warna
+                </button>
+
+                <button class="tab-button" data-tab="piksel">
+                    Operasi Piksel
+                </button>
+
+                <button class="tab-button" data-tab="histogram">
+                    Histogram
+                </button>
+
+                <button class="tab-button" data-tab="geometri">
+                    Geometri
+                </button>
+
+                <button class="tab-button" data-tab="restorasi">
+                    Pemulihan Citra
+                </button>
+            </div>
+
+            <!-- TAMPILAN GAMBAR -->
+            <div class="image-container">
+
+                <div class="image-box">
+                    <h3>Citra Asli</h3>
+                    <canvas id="originalCanvas"></canvas>
+                </div>
+
+                <div class="image-box">
+                    <h3>Hasil Pengolahan</h3>
+                    <canvas id="resultCanvas"></canvas>
+                </div>
+
+            </div>
+
+            <!-- KONVERSI WARNA -->
+            <div class="tab-content active" id="warna">
+
+                <h2>Konversi Warna</h2>
+
+                <div class="button-group">
+                    <button onclick="convertGray()">RGB ke Grayscale</button>
+                    <button onclick="convertBinary()">RGB ke Biner</button>
+                    <button onclick="convertHSV()">RGB ke HSV</button>
+                    <button onclick="convertYCbCr()">RGB ke YCbCr</button>
+                </div>
+
+                <div class="description">
+                    Konversi warna digunakan untuk mengubah representasi
+                    warna pada citra digital. Grayscale menghasilkan citra
+                    keabuan, sedangkan thresholding menghasilkan citra biner.
+                    HSV dan YCbCr digunakan untuk merepresentasikan komponen
+                    warna dengan cara yang berbeda dari RGB.
+                </div>
+
+            </div>
+
+            <!-- OPERASI PIKSEL -->
+            <div class="tab-content" id="piksel">
+
+                <h2>Operasi Piksel</h2>
+
+                <h3>1. Operasi Aritmetika</h3>
+
+                <button onclick="arithmetic('add')">Penjumlahan</button>
+                <button onclick="arithmetic('subtract')">Pengurangan</button>
+                <button onclick="arithmetic('multiply')">Perkalian</button>
+                <button onclick="arithmetic('divide')">Pembagian</button>
+
+                <h3>2. Operasi Logika</h3>
+
+                <button onclick="logical('and')">AND</button>
+                <button onclick="logical('or')">OR</button>
+                <button onclick="logical('not')">NOT</button>
+                <button onclick="logical('xor')">XOR</button>
+
+                <h3>3. Operasi Intensitas</h3>
+
+                <button onclick="changeBrightness()">Brightness</button>
+                <button onclick="changeContrast()">Contrast</button>
+                <button onclick="negative()">Image Negative</button>
+
+                <h3>4. Operasi Ambang</h3>
+
+                <button onclick="globalThreshold()">Global Thresholding</button>
+                <button onclick="adaptiveThreshold()">Adaptive Thresholding</button>
+
+                <div class="description">
+                    Operasi piksel merupakan proses pengolahan nilai
+                    setiap piksel pada citra. Operasi ini dapat berupa
+                    aritmetika, logika, perubahan intensitas, dan
+                    pengelompokan berdasarkan nilai ambang.
+                </div>
+
+            </div>
+
+            <!-- HISTOGRAM -->
+            <div class="tab-content" id="histogram">
+
+                <h2>Histogram Citra</h2>
+
+                <button onclick="showHistogram('gray')">
+                    Histogram Grayscale
+                </button>
+
+                <button onclick="showHistogram('rgb')">
+                    Histogram RGB
+                </button>
+
+                <button onclick="showHistogram('normal')">
+                    Histogram Normalisasi
+                </button>
+
+                <canvas id="histogramCanvas"
+                    width="700" height="250"
+                    style="width:100%; margin-top:15px;">
+                </canvas>
+
+                <h3>Pengolahan Histogram</h3>
+
+                <button onclick="histogramStretch()">
+                    Histogram Stretching
+                </button>
+
+                <button onclick="histogramMatching()">
+                    Histogram Matching
+                </button>
+
+                <div class="description">
+                    Histogram menunjukkan distribusi tingkat intensitas
+                    piksel dalam citra. Histogram stretching digunakan
+                    untuk memperluas rentang intensitas, sedangkan
+                    histogram matching menyesuaikan distribusi histogram
+                    dengan citra referensi.
+                </div>
+
+            </div>
+
+            <!-- TRANSFORMASI GEOMETRI -->
+            <div class="tab-content" id="geometri">
+
+                <h2>Transformasi Geometri</h2>
+
+                <label>Translasi X</label>
+                <input type="number" id="translateX" value="30">
+
+                <label>Translasi Y</label>
+                <input type="number" id="translateY" value="20">
+
+                <div class="button-group">
+                    <button onclick="translateImage()">Translasi</button>
+                    <button onclick="rotateImage()">Rotasi 90°</button>
+                    <button onclick="scaleImage()">Scaling 1.5x</button>
+                    <button onclick="flipImage('horizontal')">
+                        Flipping Horizontal
+                    </button>
+                    <button onclick="flipImage('vertical')">
+                        Flipping Vertikal
+                    </button>
+                </div>
+
+                <div class="description">
+                    Transformasi geometri merupakan proses mengubah
+                    posisi, orientasi, atau ukuran citra. Contohnya
+                    translasi, rotasi, scaling, dan flipping.
+                </div>
+
+            </div>
+
+            <!-- PEMULIHAN CITRA -->
+            <div class="tab-content" id="restorasi">
+
+                <h2>Pemulihan Citra (Image Restoration)</h2>
+
+                <p>
+                    Pemulihan citra merupakan proses memperbaiki citra
+                    yang mengalami gangguan atau degradasi.
+                </p>
+
+                <h3>1. Model Degradasi</h3>
+
+                <p>Salt-and-Pepper Noise</p>
+
+                <button onclick="addNoise()">
+                    Tambahkan Salt-and-Pepper Noise
+                </button>
+
+                <h3>2. Metode Restorasi</h3>
+
+                <button onclick="medianFilter()">
+                    Median Filter
+                </button>
+
+                <button onclick="meanFilter()">
+                    Mean Filter
+                </button>
+
+                <div class="description">
+                    Salt-and-Pepper Noise merupakan gangguan berupa
+                    titik hitam dan putih secara acak pada citra.
+
+                    <br><br>
+
+                    Median Filter mengganti nilai piksel dengan
+                    nilai tengah dari piksel tetangganya.
+
+                    <br><br>
+
+                    Mean Filter mengganti nilai piksel dengan
+                    rata-rata nilai piksel tetangganya.
+
+                    <br><br>
+
+                    Median Filter biasanya lebih efektif untuk
+                    mengurangi Salt-and-Pepper Noise dibandingkan
+                    Mean Filter.
+                </div>
+
+            </div>
+
+            <!-- TOMBOL UMUM -->
+            <div class="button-group">
+                <button onclick="resetImage()">
+                    Reset Citra
+                </button>
+
+                <button class="download-button" onclick="downloadImage()">
+                    Download Hasil
+                </button>
+            </div>
+
+            <div class="status" id="description">
+                Hasil pengolahan citra akan ditampilkan di sini.
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    PixelLab - Aplikasi Pengolahan Citra Digital
+    <br>
+    Ujian Akhir Semester - Ilmu Komputer
+</footer>
+
+<script>
+
+
+    const originalCanvas = document.getElementById("originalCanvas");
+    const resultCanvas = document.getElementById("resultCanvas");
+
+    const originalContext = originalCanvas.getContext("2d", {
+        willReadFrequently: true
+    });
+
+    const resultContext = resultCanvas.getContext("2d", {
+        willReadFrequently: true
+    });
+
+    let originalData = null;
+    let currentData = null;
+    let secondData = null;
+
+
+
+    function showMessage(message) {
+        document.getElementById("description").textContent = message;
+    }
+
+    function checkImage() {
+        if (!originalData) {
+            alert("Silakan upload gambar terlebih dahulu!");
+            return false;
+        }
+
+        return true;
+    }
+
+    function copyImage(data) {
+        return new ImageData(
+            new Uint8ClampedArray(data.data),
+            data.width,
+            data.height
+        );
+    }
+
+    function displayResult(data) {
+        resultCanvas.width = data.width;
+        resultCanvas.height = data.height;
+
+        resultContext.putImageData(data, 0, 0);
+
+        currentData = copyImage(data);
+    }
+
+    function getCurrentImage() {
+        return copyImage(
+            currentData || originalData
+        );
+    }
+
+    function clamp(value) {
+        return Math.max(0, Math.min(255, value));
+    }
+
+    function grayscale(data) {
+        const result = copyImage(data);
+
+        for (let i = 0; i < result.data.length; i += 4) {
+            const r = result.data[i];
+            const g = result.data[i + 1];
+            const b = result.data[i + 2];
+
+            const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+
+            result.data[i] = gray;
+            result.data[i + 1] = gray;
+            result.data[i + 2] = gray;
+        }
+
+        return result;
+    }
+
+
+
+    document.getElementById("imageInput").addEventListener(
+        "change",
+        function(event) {
+
+            const file = event.target.files[0];
+
+            if (!file) return;
+
+            const image = new Image();
+
+            image.onload = function() {
+
+                const scale = Math.min(
+                    500 / image.width,
+                    350 / image.height,
+                    1
+                );
+
+                const width = Math.max(1, Math.round(image.width * scale));
+                const height = Math.max(1, Math.round(image.height * scale));
+
+                originalCanvas.width = width;
+                originalCanvas.height = height;
+
+                originalContext.drawImage(
+                    image, 0, 0, width, height
+                );
+
+                originalData = originalContext.getImageData(
+                    0, 0, width, height
+                );
+
+                currentData = copyImage(originalData);
+
+                displayResult(originalData);
+
+                document.getElementById("status").textContent =
+                    "Gambar berhasil dimuat: " + file.name;
+
+                showMessage("Gambar berhasil dimuat dan siap diproses.");
+            };
+
+            image.src = URL.createObjectURL(file);
+        }
+    );
+
+
+    document.getElementById("secondInput").addEventListener(
+        "change",
+        function(event) {
+
+            const file = event.target.files[0];
+
+            if (!file) return;
+
+            const image = new Image();
+
+            image.onload = function() {
+
+                if (!originalData) {
+                    alert("Upload citra utama terlebih dahulu!");
+                    return;
+                }
+
+                const canvas = document.createElement("canvas");
+
+                canvas.width = originalData.width;
+                canvas.height = originalData.height;
+
+                const context = canvas.getContext("2d", {
+                    willReadFrequently: true
+                });
+
+                context.drawImage(
+                    image, 0, 0, canvas.width, canvas.height
+                );
+
+                secondData = context.getImageData(
+                    0, 0, canvas.width, canvas.height
+                );
+
+                document.getElementById("status").textContent =
+                    "Citra kedua berhasil dimuat.";
+            };
+
+            image.src = URL.createObjectURL(file);
+        }
+    );
+
+
+
+
+    document.querySelectorAll(".tab-button").forEach(button => {
+
+        button.addEventListener("click", function() {
+
+            document.querySelectorAll(".tab-button").forEach(btn => {
+                btn.classList.remove("active");
+            });
+
+            document.querySelectorAll(".tab-content").forEach(content => {
+                content.classList.remove("active");
+            });
+
+            this.classList.add("active");
+
+            document.getElementById(
+                this.dataset.tab
+            ).classList.add("active");
+
+        });
+
+    });
+
+
+
+    function convertGray() {
+
+        if (!checkImage()) return;
+
+        const result = grayscale(getCurrentImage());
+
+        displayResult(result);
+
+        showMessage("RGB berhasil dikonversi menjadi Grayscale.");
+    }
+
+
+    function convertBinary() {
+
+        if (!checkImage()) return;
+
+        const result = grayscale(getCurrentImage());
+
+        const threshold = Number(
+            document.getElementById("threshold").value
+        );
+
+        for (let i = 0; i < result.data.length; i += 4) {
+
+            const value = result.data[i] >= threshold ? 255 : 0;
+
+            result.data[i] = value;
+            result.data[i + 1] = value;
+            result.data[i + 2] = value;
+        }
+
+        displayResult(result);
+
+        showMessage("RGB berhasil dikonversi menjadi citra biner.");
+    }
+
+
+    function convertHSV() {
+
+        if (!checkImage()) return;
+
+        const result = getCurrentImage();
+
+        for (let i = 0; i < result.data.length; i += 4) {
+
+            const r = result.data[i] / 255;
+            const g = result.data[i + 1] / 255;
+            const b = result.data[i + 2] / 255;
+
+            const max = Math.max(r, g, b);
+            const min = Math.min(r, g, b);
+            const delta = max - min;
+
+            let hue = 0;
+
+            if (delta !== 0) {
+
+                if (max === r) {
+                    hue = 60 * (((g - b) / delta) % 6);
+                } else if (max === g) {
+                    hue = 60 * ((b - r) / delta + 2);
+                } else {
+                    hue = 60 * ((r - g) / delta + 4);
+                }
+            }
+
+            hue = (hue + 360) % 360;
+
+            const value = hue / 360 * 255;
+
+            result.data[i] = value;
+            result.data[i + 1] = value;
+            result.data[i + 2] = value;
+        }
+
+        displayResult(result);
+
+        showMessage("Konversi RGB ke HSV berhasil. Hasil menampilkan komponen Hue.");
+    }
+
+
+    function convertYCbCr() {
+
+        if (!checkImage()) return;
+
+        const result = getCurrentImage();
+
+        for (let i = 0; i < result.data.length; i += 4) {
+
+            const r = result.data[i];
+            const g = result.data[i + 1];
+            const b = result.data[i + 2];
+
+            const y = 0.299 * r + 0.587 * g + 0.114 * b;
+            const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+            const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+
+            result.data[i] = y;
+            result.data[i + 1] = cb;
+            result.data[i + 2] = cr;
+        }
+
+        displayResult(result);
+
+        showMessage("RGB berhasil dikonversi ke representasi YCbCr.");
+    }
+
+
+    // =====================================
+    // 6. OPERASI ARITMETIKA
+    // =====================================
+
+    function arithmetic(operation) {
+
+        if (!checkImage()) return;
+
+        if (!secondData) {
+            alert("Upload citra kedua terlebih dahulu!");
+            return;
+        }
+
+        const result = getCurrentImage();
+
+        for (let i = 0; i < result.data.length; i += 4) {
+
+            for (let c = 0; c < 3; c++) {
+
+                const a = result.data[i + c];
+                const b = secondData.data[i + c];
+
+                let value;
+
+                switch (operation) {
+
+                    case "add":
+                        value = a + b;
+                        break;
+
+                    case "subtract":
+                        value = a - b;
+                        break;
+
+                    case "multiply":
+                        value = a * b / 255;
+                        break;
+
+                    case "divide":
+                        value = a / (b || 1) * 255;
+                        break;
+                }
+
+                result.data[i + c] = clamp(value);
+            }
+        }
+
+        displayResult(result);
+
+        showMessage("Operasi aritmetika berhasil dijalankan.");
+    }
+
+
+
+    function logical(operation) {
+
+        if (!checkImage()) return;
+
+        if (operation !== "not" && !secondData) {
+            alert("Upload citra kedua terlebih dahulu!");
+            return;
+        }
+
+        const result = getCurrentImage();
+
+        for (let i = 0; i < result.data.length; i += 4) {
+
+            for (let c = 0; c < 3; c++) {
+
+                const a = result.data[i + c];
+                const b = secondData ? secondData.data[i + c] : 0;
+
+                let value;
+
+                if (operation === "and") {
+                    value = a & b;
+                } else if (operation === "or") {
+                    value = a | b;
+                } else if (operation === "xor") {
+                    value = a ^ b;
+                } else {
+                    value = 255 - a;
+                }
+
+                result.data[i + c] = value;
+            }
+        }
+
+        displayResult(result);
+
+        showMessage("Operasi logika berhasil dijalankan.");
+    }
+
+
+
+    function changeBrightness() {
+
+        if (!checkImage()) return;
+
+        const result = getCurrentImage();
+
+        const brightness = Number(
+            document.getElementById("brightness").value
+        );
+
+        for (let i = 0; i < result.data.length; i += 4) {
+
+            for (let c = 0; c < 3; c++) {
+                result.data[i + c] = clamp(
+                    result.data[i + c] + brightness
+                );
+            }
+        }
+
+        displayResult(result);
+
+        showMessage("Brightness berhasil diubah.");
+    }
+
+
+    function changeContrast() {
+
+        if (!checkImage()) return;
+
+        const result = getCurrentImage();
+
+        const contrast = Number(
+            document.getElementById("contrast").value
+        );
+
+        for (let i = 0; i < result.data.length; i += 4) {
+
+            for (let c = 0; c < 3; c++) {
+
+                result.data[i + c] = clamp(
+                    (result.data[i + c] - 128) * contrast + 128
+                );
+            }
+        }
+
+        displayResult(result);
+
+        showMessage("Contrast berhasil diubah.");
+    }
+
+
+    function negative() {
+
+        if (!checkImage()) return;
+
+        const result = getCurrentImage();
+
+        for (let i = 0; i < result.data.length; i += 4) {
+
+            for (let c = 0; c < 3; c++) {
+                result.data[i + c] = 255 - result.data[i + c];
+            }
+        }
+
+        displayResult(result);
+
+        showMessage("Image Negative berhasil dijalankan.");
+    }
+
+
+
+    function globalThreshold() {
+
+        if (!checkImage()) return;
+
+        const result = grayscale(getCurrentImage());
+
+        const threshold = Number(
+            document.getElementById("threshold").value
+        );
+
+        for (let i = 0; i < result.data.length; i += 4) {
+
+            const value = result.data[i] >= threshold ? 255 : 0;
+
+            result.data[i] = value;
+            result.data[i + 1] = value;
+            result.data[i + 2] = value;
+        }
+
+        displayResult(result);
+
+        showMessage("Global Thresholding berhasil dijalankan.");
+    }
+
+
+    function adaptiveThreshold() {
+
+        if (!checkImage()) return;
+
+        const result = grayscale(getCurrentImage());
+
+        const source = copyImage(result);
+
+        const width = result.width;
+        const height = result.height;
+
+        const radius = 5;
+        const constant = 5;
+
+        for (let y = 0; y < height; y++) {
+
+            for (let x = 0; x < width; x++) {
+
+                let sum = 0;
+                let count = 0;
+
+                for (let dy = -radius; dy <= radius; dy++) {
+
+                    for (let dx = -radius; dx <= radius; dx++) {
+
+                        const nx = x + dx;
+                        const ny = y + dy;
+
+                        if (
+                            nx >= 0 && nx < width &&
+                            ny >= 0 && ny < height
+                        ) {
+
+                            const index = (ny * width + nx) * 4;
+
+                            sum += source.data[index];
+                            count++;
+                        }
+                    }
+                }
+
+                const index = (y * width + x) * 4;
+
+                const average = sum / count;
+
+                const value =
+                    source.data[index] > average - constant ? 255 : 0;
+
+                result.data[index] = value;
+                result.data[index + 1] = value;
+                result.data[index + 2] = value;
+            }
+        }
+
+        displayResult(result);
+
+        showMessage("Adaptive Thresholding berhasil dijalankan.");
+    }
+
+
+
+    function showHistogram(type) {
+
+        if (!checkImage()) return;
+
+        const data = getCurrentImage();
+
+        const canvas = document.getElementById("histogramCanvas");
+        const ctx = canvas.getContext("2d");
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const channels = type === "rgb" ? [0, 1, 2] : [0];
+
+        const colors = ["red", "green", "blue"];
+
+        channels.forEach((channel, index) => {
+
+            const histogram = new Array(256).fill(0);
+
+            for (let i = 0; i < data.data.length; i += 4) {
+
+                let value;
+
+                if (type === "rgb") {
+                    value = data.data[i + channel];
+                } else {
+                    value = Math.round(
+                        0.299 * data.data[i] +
+                        0.587 * data.data[i + 1] +
+                        0.114 * data.data[i + 2]
+                    );
+                }
+
+                histogram[value]++;
+            }
+
+            const total = data.width * data.height;
+
+            const max = Math.max(...histogram);
+
+            ctx.fillStyle = type === "normal" ? "blue" : colors[index];
+
+            ctx.beginPath();
+
+            histogram.forEach((value, x) => {
+
+                const height = type === "normal"
+                    ? value / total * 200
+                    : value / max * 200;
+
+                const y = 220 - height;
+
+                if (x === 0) {
+                    ctx.moveTo(20 + x * 2.5, y);
+                } else {
+                    ctx.lineTo(20 + x * 2.5, y);
+                }
+            });
+
+            ctx.strokeStyle = ctx.fillStyle;
+            ctx.stroke();
+        });
+
+        showMessage("Histogram berhasil ditampilkan.");
+    }
+
+
+
+    function histogramStretch() {
+
+        if (!checkImage()) return;
+
+        const result = grayscale(getCurrentImage());
+
+        let min = 255;
+        let max = 0;
+
+        for (let i = 0; i < result.data.length; i += 4) {
+
+            min = Math.min(min, result.data[i]);
+            max = Math.max(max, result.data[i]);
+        }
+
+        for (let i = 0; i < result.data.length; i += 4) {
+
+            const value = max === min
+                ? result.data[i]
+                : (result.data[i] - min) * 255 / (max - min);
+
+            result.data[i] = value;
+            result.data[i + 1] = value;
+            result.data[i + 2] = value;
+        }
+
+        displayResult(result);
+
+        showMessage("Histogram Stretching berhasil dijalankan.");
+    }
+
+
+
+    function histogramMatching() {
+
+        if (!checkImage()) return;
+
+        if (!secondData) {
+            alert("Upload citra kedua sebagai gambar referensi!");
+            return;
+        }
+
+        const source = grayscale(getCurrentImage());
+        const reference = grayscale(secondData);
+
+        function calculateCDF(image) {
+
+            const histogram = new Array(256).fill(0);
+
+            for (let i = 0; i < image.data.length; i += 4) {
+                histogram[image.data[i]]++;
+            }
+
+            const total = image.width * image.height;
+
+            let sum = 0;
+
+            return histogram.map(value => {
+                sum += value;
+                return sum / total;
+            });
+        }
+
+        const sourceCDF = calculateCDF(source);
+        const referenceCDF = calculateCDF(reference);
+
+        const mapping = new Array(256);
+
+        for (let i = 0; i < 256; i++) {
+
+            let best = 0;
+            let difference = Infinity;
+
+            for (let j = 0; j < 256; j++) {
+
+                const currentDifference = Math.abs(
+                    sourceCDF[i] - referenceCDF[j]
+                );
+
+                if (currentDifference < difference) {
+                    difference = currentDifference;
+                    best = j;
+                }
+            }
+
+            mapping[i] = best;
+        }
+
+        for (let i = 0; i < source.data.length; i += 4) {
+
+            const value = mapping[source.data[i]];
+
+            source.data[i] = value;
+            source.data[i + 1] = value;
+            source.data[i + 2] = value;
+        }
+
+        displayResult(source);
+
+        showMessage("Histogram Matching berhasil dijalankan.");
+    }
+
+
+
+    function translateImage() {
+
+        if (!checkImage()) return;
+
+        const source = getCurrentImage();
+
+        const result = new ImageData(source.width, source.height);
+
+        const tx = Number(
+            document.getElementById("translateX").value
+        );
+
+        const ty = Number(
+            document.getElementById("translateY").value
+        );
+
+        for (let y = 0; y < source.height; y++) {
+
+            for (let x = 0; x < source.width; x++) {
+
+                const newX = x + tx;
+                const newY = y + ty;
+
+                if (
+                    newX >= 0 && newX < source.width &&
+                    newY >= 0 && newY < source.height
+                ) {
+
+                    const oldIndex = (y * source.width + x) * 4;
+                    const newIndex = (newY * source.width + newX) * 4;
+
+                    for (let c = 0; c < 4; c++) {
+                        result.data[newIndex + c] =
+                            source.data[oldIndex + c];
+                    }
+                }
+            }
+        }
+
+        displayResult(result);
+
+        showMessage("Translasi berhasil dijalankan.");
+    }
+
+
+    function rotateImage() {
+
+        if (!checkImage()) return;
+
+        const source = getCurrentImage();
+
+        const width = source.width;
+        const height = source.height;
+
+        const result = new ImageData(height, width);
+
+        for (let y = 0; y < height; y++) {
+
+            for (let x = 0; x < width; x++) {
+
+                const oldIndex = (y * width + x) * 4;
+
+                const newX = height - 1 - y;
+                const newY = x;
+
+                const newIndex = (newY * height + newX) * 4;
+
+                for (let c = 0; c < 4; c++) {
+                    result.data[newIndex + c] =
+                        source.data[oldIndex + c];
+                }
+            }
+        }
+
+        displayResult(result);
+
+        showMessage("Rotasi 90 derajat berhasil dijalankan.");
+    }
+
+
+    function scaleImage() {
+
+        if (!checkImage()) return;
+
+        const source = getCurrentImage();
+
+        const factor = 1.5;
+
+        const width = Math.min(1000, Math.round(source.width * factor));
+        const height = Math.min(700, Math.round(source.height * factor));
+
+        const result = new ImageData(width, height);
+
+        for (let y = 0; y < height; y++) {
+
+            for (let x = 0; x < width; x++) {
+
+                const oldX = Math.min(
+                    source.width - 1,
+                    Math.floor(x / factor)
+                );
+
+                const oldY = Math.min(
+                    source.height - 1,
+                    Math.floor(y / factor)
+                );
+
+                const oldIndex = (oldY * source.width + oldX) * 4;
+                const newIndex = (y * width + x) * 4;
+
+                for (let c = 0; c < 4; c++) {
+                    result.data[newIndex + c] =
+                        source.data[oldIndex + c];
+                }
+            }
+        }
+
+        displayResult(result);
+
+        showMessage("Scaling berhasil dijalankan.");
+    }
+
+
+    function flipImage(direction) {
+
+        if (!checkImage()) return;
+
+        const source = getCurrentImage();
+
+        const result = new ImageData(source.width, source.height);
+
+        const width = source.width;
+        const height = source.height;
+
+        for (let y = 0; y < height; y++) {
+
+            for (let x = 0; x < width; x++) {
+
+                const newX = direction === "horizontal"
+                    ? width - 1 - x : x;
+
+                const newY = direction === "vertical"
+                    ? height - 1 - y : y;
+
+                const oldIndex = (y * width + x) * 4;
+                const newIndex = (newY * width + newX) * 4;
+
+                for (let c = 0; c < 4; c++) {
+                    result.data[newIndex + c] =
+                        source.data[oldIndex + c];
+                }
+            }
+        }
+
+        displayResult(result);
+
+        showMessage("Flipping " + direction + " berhasil dijalankan.");
+    }
+
+
+    function addNoise() {
+
+        if (!checkImage()) return;
+
+        const result = getCurrentImage();
+
+        const percentage = Math.min(
+            80,
+            Math.max(1, Number(
+                document.getElementById("noiseLevel").value
+            ))
+        ) / 100;
+
+        for (let i = 0; i < result.data.length; i += 4) {
+
+            if (Math.random() < percentage) {
+
+                const noise = Math.random() < 0.5 ? 0 : 255;
+
+                result.data[i] = noise;
+                result.data[i + 1] = noise;
+                result.data[i + 2] = noise;
+            }
+        }
+
+        displayResult(result);
+
+        showMessage(
+            "Salt-and-Pepper Noise berhasil ditambahkan."
+        );
+    }
+
+
+
+    function medianFilter() {
+
+        if (!checkImage()) return;
+
+        const result = getCurrentImage();
+        const source = copyImage(result);
+
+        const width = result.width;
+        const height = result.height;
+
+        const kernel = Number(
+            document.getElementById("kernel").value
+        );
+
+        const radius = Math.floor(kernel / 2);
+
+        for (let y = 0; y < height; y++) {
+
+            for (let x = 0; x < width; x++) {
+
+                const values = [[], [], []];
+
+                for (let dy = -radius; dy <= radius; dy++) {
+
+                    for (let dx = -radius; dx <= radius; dx++) {
+
+                        const nx = Math.max(
+                            0, Math.min(width - 1, x + dx)
+                        );
+
+                        const ny = Math.max(
+                            0, Math.min(height - 1, y + dy)
+                        );
+
+                        const index = (ny * width + nx) * 4;
+
+                        for (let c = 0; c < 3; c++) {
+                            values[c].push(source.data[index + c]);
+                        }
+                    }
+                }
+
+                values.forEach(channel => channel.sort((a, b) => a - b));
+
+                const index = (y * width + x) * 4;
+
+                for (let c = 0; c < 3; c++) {
+
+                    result.data[index + c] =
+                        values[c][Math.floor(values[c].length / 2)];
+                }
+            }
+        }
+
+        displayResult(result);
+
+        showMessage(
+            "Median Filter berhasil dijalankan. Nilai piksel diganti dengan nilai tengah tetangganya."
+        );
+    }
+
+
+    function meanFilter() {
+
+        if (!checkImage()) return;
+
+        const result = getCurrentImage();
+        const source = copyImage(result);
+
+        const width = result.width;
+        const height = result.height;
+
+        const kernel = Number(
+            document.getElementById("kernel").value
+        );
+
+        const radius = Math.floor(kernel / 2);
+
+        for (let y = 0; y < height; y++) {
+
+            for (let x = 0; x < width; x++) {
+
+                const sum = [0, 0, 0];
+                let count = 0;
+
+                for (let dy = -radius; dy <= radius; dy++) {
+
+                    for (let dx = -radius; dx <= radius; dx++) {
+
+                        const nx = Math.max(
+                            0, Math.min(width - 1, x + dx)
+                        );
+
+                        const ny = Math.max(
+                            0, Math.min(height - 1, y + dy)
+                        );
+
+                        const index = (ny * width + nx) * 4;
+
+                        for (let c = 0; c < 3; c++) {
+                            sum[c] += source.data[index + c];
+                        }
+
+                        count++;
+                    }
+                }
+
+                const index = (y * width + x) * 4;
+
+                for (let c = 0; c < 3; c++) {
+                    result.data[index + c] = sum[c] / count;
+                }
+            }
+        }
+
+        displayResult(result);
+
+        showMessage(
+            "Mean Filter berhasil dijalankan. Nilai piksel diganti dengan rata-rata tetangganya."
+        );
+    }
+
+
+    function resetImage() {
+
+        if (!checkImage()) return;
+
+        displayResult(originalData);
+
+        showMessage(
+            "Citra berhasil dikembalikan ke kondisi awal."
+        );
+    }
+
+
+    function downloadImage() {
+
+        if (!checkImage()) return;
+
+        const link = document.createElement("a");
+
+        link.download = "hasil-pengolahan-citra.png";
+
+        link.href = resultCanvas.toDataURL("image/png");
+
+        link.click();
+
+        showMessage("Hasil citra berhasil diunduh.");
+    }
+
+</script>
+
+</body>
+</html>
